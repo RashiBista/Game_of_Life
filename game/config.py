@@ -22,6 +22,12 @@ COLORS = {
     "pink": "#63376A",
     "warning": "#c9c6d9",
     "good": "#f7f4ff",
+    "muted": "#A6A0BD",
+    "button": "#25203D",
+    "button_hover": "#382B58",
+    "button_border": "#514273",
+    "accent": "#A78BFA",
+    "blue": "#60A5FA",
 }
 
 AGE_COLORS = [
@@ -43,7 +49,7 @@ GAME_TITLE = "Cell Architect"
 TOTAL_CAMPAIGN_LEVELS = 10
 
 # Window and interface
-HUD_HEIGHT = 70
+HUD_HEIGHT = 122
 RENDER_FPS = 60
 
 # Simulation Speed -generation per sec
