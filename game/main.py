@@ -15,7 +15,7 @@ from game.config import (
 )
 
 from game.interface.board import draw_board, pixel_to_cell
-from game.interface.hud import draw_hud
+from game.interface.hud import draw_hud, hud_action_at
 from game.engine.simulation import life_step
 
 
@@ -193,25 +193,63 @@ def main() -> None:
 
                 elif event.type == pygame.MOUSEBUTTONDOWN:
 
+                    # Handle HUD clicks before board clicks.
+                    if event.button == 1 and event.pos[1] < HUD_HEIGHT:
+
+                        action = hud_action_at(event.pos)
+
+                        if action == "play":
+                            is_running = not is_running
+                            last_generation_time = pygame.time.get_ticks()
+
+                        elif action == "step":
+                            is_running = False
+                            advance_generation()
+                            last_generation_time = pygame.time.get_ticks()
+
+                        elif action == "reset":
+                            is_running = False
+                            live_cells.clear()
+                            cell_ages.clear()
+                            generation = 0
+                            last_generation_time = pygame.time.get_ticks()
+
+                        elif action == "clear_cells":
+                            live_cells.clear()
+                            cell_ages.clear()
+
+                        elif action == "clear_walls":
+                            walls.clear()
+
+                        elif action == "speed_down":
+                            speed = max(MIN_FPS, speed - 1)
+
+                        elif action == "speed_up":
+                            speed = min(MAX_FPS, speed + 1)
+
+                        # Do not allow HUD clicks to paint the board.
+                        continue
+
+                    # Ignore unsupported mouse buttons.
                     if event.button not in (1, 3):
                         continue
 
+                    # Find the board cell.
                     cell = get_board_cell(event.pos)
 
                     if cell is None:
                         continue
 
+                    # Start painting.
                     paint_button = event.button
 
-                    visited_cells.clear()
-
-                    # Determine whether this stroke paints or erases.
                     if paint_button == 1:
                         paint_value = cell not in live_cells
 
-                    else:
+                    elif paint_button == 3:
                         paint_value = cell not in walls
 
+                    visited_cells.clear()
                     paint_cell(cell)
 
                 # --------------------------------------
@@ -269,6 +307,8 @@ def main() -> None:
 
                         is_running = False
                         advance_generation()
+
+                        last_generation_time = pygame.time.get_ticks()
 
                     # RESET: clear cells and generation.
                     # Walls are preserved.
@@ -343,6 +383,7 @@ def main() -> None:
                 len(live_cells),
                 speed,
                 is_running,
+                pygame.mouse.get_pos(),
             )
 
             # ------------------------------------------
